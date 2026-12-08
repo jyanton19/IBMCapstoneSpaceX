@@ -1,7 +1,3 @@
-# IBMCapstoneSpaceX
-Data science capstone predicting SpaceX Falcon 9 first stage landing success using SQL, Folium maps, a Plotly Dash dashboard, and scikit-learn classifiers.
-
-
 # SpaceX Falcon 9 First Stage Landing Analysis
 
 A data science capstone that analyzes SpaceX Falcon 9 launch records and predicts whether the first stage will land successfully. SpaceX advertises Falcon 9 launches at about $62 million, compared with $165 million or more from other providers, largely because the first stage can be reused. Predicting a successful landing therefore gives a direct estimate of launch cost.
@@ -10,34 +6,35 @@ This project was completed as part of the IBM Data Science Professional Certific
 
 ## Project Overview
 
-The analysis moves from raw data exploration to a predictive model in five stages:
+The analysis moves from raw data exploration to a predictive model in four notebooks:
 
-1. **EDA with SQL:** Query the launch dataset in SQLite to answer questions about launch sites, payload mass, booster versions, and landing outcomes.
-2. **EDA with Visualization:** Use Pandas, Matplotlib, and Seaborn to examine how flight number, payload mass, launch site, and orbit type relate to landing success, then engineer features with one-hot encoding.
-3. **Launch Site Mapping:** Build an interactive Folium map that marks each launch site, clusters successful and failed launches, and measures distances to the coastline, railways, highways, and cities.
-4. **Interactive Dashboard:** Build a Plotly Dash app with a launch site dropdown, a success pie chart, a payload range slider, and a payload versus outcome scatter plot.
-5. **Launch Success Prediction:** Standardize the features, split the data, and tune four classifiers with 10-fold `GridSearchCV`: Logistic Regression, SVM, Decision Tree, and K-Nearest Neighbors.
+1. **Exploratory Data Analysis:** Query the launch records with SQL in SQLite, then use Pandas, Matplotlib, and Seaborn to examine how flight number, payload mass, launch site, and orbit type relate to landing success. Engineer model features with one-hot encoding.
+2. **Launch Site Mapping:** Build interactive Folium maps that mark each launch site, cluster successful and failed launches, and measure distances to the coastline, railway, highway, and nearest city.
+3. **Interactive Dashboard:** Build a Plotly Dash app with a launch site dropdown, a success pie chart, a payload range slider, and a payload versus outcome scatter plot.
+4. **Launch Success Prediction:** Split the data, then tune four classifiers with stratified 10-fold `GridSearchCV` inside scikit-learn pipelines: Logistic Regression, SVM, Decision Tree, and K-Nearest Neighbors.
 
 ## Key Findings
 
 - **Best launch site:** KSC LC-39A has the most successful launches and the highest success rate (10 of 13, or 76.9%).
-- **Payload mass:** Launches between roughly 2,000 and 5,500 kg have the highest success rate. Success declines for heavier payloads.
-- **Booster version:** Block 5 (B5) boosters have a 100% success rate. Among booster versions with many launches, FT performs best.
-- **Orbit type:** ES-L1, GEO, HEO, and SSO have the highest success rates.
-- **Trend over time:** The yearly success rate rises steadily from 2013 through 2020.
+- **Payload mass:** Launches between 2,000 and 5,500 kg have the highest success rate (55% of 33 launches). Success is lowest for payloads under 2,000 kg (23%, mostly early boosters) and above 5,500 kg (30%).
+- **Booster version:** Block 5 (B5) boosters have a 100% success rate, but from a single launch. Among versions with many launches, FT performs best (67% of 24).
+- **Orbit type:** ES-L1, GEO, HEO, and SSO have the highest success rates, though several of these orbits have very few launches.
+- **Trend over time:** The yearly success rate rose from 0% in 2013 to above 80% by 2017, dipped in 2018, and reached about 90% in 2019.
 
 ## Model Results
 
 | Model | CV Accuracy | Test Accuracy |
 | --- | --- | --- |
-| Decision Tree | 0.8625 | 0.8333 |
-| K-Nearest Neighbors | 0.8482 | 0.8333 |
-| SVM | 0.8482 | 0.8333 |
-| Logistic Regression | 0.8464 | 0.8333 |
+| Decision Tree | 0.8893 | 0.8333 |
+| SVM | 0.8625 | 0.8333 |
+| KNN | 0.8482 | 0.7222 |
+| Logistic Regression | 0.8339 | 0.7778 |
 
-All four models tie on test accuracy. The test set contains only 18 samples, so cross-validation accuracy is the better basis for comparison. On that measure the Decision Tree performs best. Most errors across models are false positives, meaning a landing was predicted that did not occur.
+The data is split 80/20 with stratification, giving 72 training and 18 test launches. Scaling happens inside each pipeline so no test information leaks into training. Always predicting a landing would be correct for about 67% of test launches, and all four models beat that baseline.
 
-## Tech Stack
+With only 18 test launches, each prediction moves test accuracy by 5.6 percentage points, so the differences between models are within the noise and the models are best treated as comparable. The most common error across models is predicting a landing that did not happen.
+
+## Tech Stack & Requirements
 
 - Python 3
 - Pandas, NumPy
@@ -47,29 +44,43 @@ All four models tie on test accuracy. The test set contains only 18 samples, so 
 - Plotly, Dash
 - scikit-learn
 
-## Repository Contents
+## Repository Structure
+
+```
+.
+├── README.md
+├── requirements.txt
+├── data/
+│   ├── Spacex.csv
+│   ├── dataset_part_2.csv
+│   ├── dataset_part_3.csv
+│   └── spacex_launch_dash.csv
+└── notebooks/
+    ├── 01_Exploratory_Data_Analysis.ipynb
+    ├── 02_Launch_Site_Folium_Mapping.ipynb
+    ├── 03_Interactive_Dashboard.ipynb
+    └── 04_Launch_Success_Prediction.ipynb
+```
 
 | File | Description |
 | --- | --- |
-| `SpaceX_Capstone_Combined.ipynb` | All five notebooks combined in order |
-| `EDA_with_SQL.ipynb` | SQL exploration |
-| `EDA_with_Visualization.ipynb` | Visual exploration and feature engineering |
-| `Launch_Site_Folium_Mapping.ipynb` | Interactive launch site map |
-| `Launches_Interactive_Dashboard.ipynb` | Plotly Dash dashboard |
-| `SpaceX_Launch_Prediction.ipynb` | Classification models |
-| `Spacex.csv` | Launch records dataset |
+| `01_Exploratory_Data_Analysis.ipynb` | SQL queries, visual exploration, and feature engineering |
+| `02_Launch_Site_Folium_Mapping.ipynb` | Interactive launch site map with outcome markers and distance lines |
+| `03_Interactive_Dashboard.ipynb` | Plotly Dash dashboard with site and payload filters |
+| `04_Launch_Success_Prediction.ipynb` | Classification models and comparison |
+| `data/dataset_part_3.csv` | Encoded features, generated by notebook 01 and used by notebook 04 |
 
 ## Getting Started
 
 ```bash
 git clone https://github.com/<your-username>/<repo-name>.git
 cd <repo-name>
-pip install pandas numpy seaborn matplotlib folium plotly dash scikit-learn jupyter
-jupyter notebook SpaceX_Capstone_Combined.ipynb
+pip install -r requirements.txt
+jupyter notebook
 ```
 
-The dashboard notebook reads `spacex_launch_dash.csv` from a local path. Update the path in that cell to match your machine before running it.
+Run the notebooks in numeric order from the `notebooks/` folder. All data is read from the `data/` folder with relative paths, so no other setup is needed. The dashboard in notebook 03 runs on your machine, and the Folium maps are interactive HTML, so open those notebooks locally or through [nbviewer](https://nbviewer.org) rather than relying on GitHub's preview.
 
 ## Acknowledgments
 
-The notebook templates and datasets come from the IBM Skills Network course materials.
+The project structure and datasets come from the IBM Skills Network course materials.
